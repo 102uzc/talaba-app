@@ -1,59 +1,230 @@
 <!doctype html>
-<html lang="uz"><head><meta charset="utf-8">
+<html lang="uz">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Talaba yordamchisi</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:var(--tg-theme-bg-color,#17212b);color:var(--tg-theme-text-color,#fff)}
-h2{margin:4px 0 16px}
-button,input,textarea,select{width:100%;box-sizing:border-box;font:inherit;border-radius:12px;border:0;padding:13px;margin-bottom:10px;background:var(--tg-theme-secondary-bg-color,#242f3d);color:inherit}
-button{cursor:pointer;text-align:left}
-.main{background:var(--tg-theme-button-color,#3390ec);color:var(--tg-theme-button-text-color,#fff);text-align:center}
-label{display:block;font-size:14px;opacity:.75;margin:4px 0}
-#err{color:#ff6b6b}
-</style></head><body><div id="app"></div>
+:root{--tun:#0d1830;--siyoh:#172746;--oltin:#d9b56a;--och:#f6e3ad;--qogoz:#f4f1ea;--xira:#9fadca;--chiziq:rgba(217,181,106,.32)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;min-height:100vh;padding:24px 18px 32px;font:16px/1.45 system-ui,sans-serif;color:var(--qogoz);
+ background:radial-gradient(120% 60% at 50% 0,#22396a,var(--tun) 70%) fixed var(--tun)}
+h1{font:700 28px/1.2 Georgia,serif;margin:0 0 6px;
+ background:linear-gradient(105deg,var(--oltin) 35%,#fff8df 50%,var(--oltin) 65%) 100% 0/250% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;animation:zar 1.6s .3s ease-out both}
+p{margin:0 0 20px;color:var(--xira)}
+button{font:inherit;cursor:pointer;color:inherit}
+.karta{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:12px;padding:16px;text-align:left;
+ background:linear-gradient(135deg,#1d3056,var(--siyoh));border:1px solid var(--chiziq);border-radius:16px;
+ box-shadow:inset 4px 0 0 var(--oltin),0 12px 24px -16px #000;animation:kir .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .15s}
+.karta:active,.asosiy:active,.chip:active{transform:scale(.97)}
+.karta i{font-style:normal;font-size:28px}
+.karta b{display:block;font-size:17px}
+.karta small{color:var(--xira)}
+label{display:block;margin:0 0 16px;font-size:14px;color:var(--och)}
+input,textarea{width:100%;margin-top:6px;padding:13px 14px;font:16px system-ui,sans-serif;color:var(--qogoz);
+ background:var(--siyoh);border:1px solid var(--chiziq);border-radius:12px;outline:0;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--oltin);box-shadow:0 0 0 3px rgba(217,181,106,.22)}
+.xato input,.xato textarea{border-color:#ff8f8f;animation:silkin .3s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-width:48px;padding:10px 14px;background:var(--siyoh);border:1px solid var(--chiziq);border-radius:12px;transition:.2s}
+.chip.on{background:var(--oltin);color:var(--tun);font-weight:700}
+.asosiy{width:100%;padding:16px;margin-top:8px;font-weight:700;color:var(--tun);border:0;border-radius:14px;
+ background:linear-gradient(135deg,var(--och),var(--oltin))}
+.orqaga{background:none;border:0;padding:0;margin-bottom:16px;color:var(--oltin)}
+button:focus-visible{outline:2px solid var(--och);outline-offset:3px}
+dl{margin:0 0 16px;padding:28px 22px;background:var(--qogoz);color:var(--tun);border-radius:6px;
+ box-shadow:0 20px 40px -20px #000;font-family:Georgia,serif;animation:varaq .5s ease-out both}
+dt{font-size:12px;color:#6b6a66}
+dd{margin:0 0 12px;overflow-wrap:anywhere}
+#xabar{min-height:22px;margin-top:10px;color:#ff8f8f;text-align:center}
+@keyframes kir{from{opacity:0;transform:translateY(18px)}}
+@keyframes zar{from{background-position:0 0}}
+@keyframes silkin{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes varaq{from{opacity:0;transform:rotateX(-18deg) translateY(16px)}}
+
+.bayram #gul{display:flex;justify-content:space-between;position:fixed;top:0;left:0;right:0;padding:0 6px;border-top:2px solid #3d5a45;z-index:2;pointer-events:none}
+#gul b{width:9px;height:14px;border-radius:50%;background:var(--r);box-shadow:0 0 12px 3px var(--r);animation:chaqna 1.4s infinite alternate}
+.qor{position:fixed;top:-20px;color:#fff;pointer-events:none;z-index:3;animation:yog linear infinite}
+.manzara{display:block;width:100%;margin:0 0 14px;border-radius:20px;border:1px solid var(--chiziq);animation:kir .7s both}
+.yulduz{animation:chaqna 1s infinite alternate}
+.arch{transform-box:fill-box;transform-origin:50% 100%;animation:tebra 3s ease-in-out infinite alternate}
+.sovga{animation:sakra 2.2s ease-in-out infinite}
+.karta i{animation:suz 2.6s ease-in-out infinite alternate}
+@keyframes chaqna{to{opacity:.25}}
+@keyframes yog{to{transform:translate(40px,110vh) rotate(360deg)}}
+@keyframes tebra{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes sakra{50%{transform:translateY(-5px)}}
+@keyframes suz{to{transform:translateY(-5px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="ekran"></main>
+<div id="xabar" role="alert"></div>
 <script>
-const tg=window.Telegram.WebApp;tg.ready();tg.expand();
-const L={univ:"Universitet",type:"Ish turi",fan:"Fan nomi",mavzu:"Mavzu",pages:"Sahifalar soni",name:"Ism familiya",guruh:"Guruh",teacher:"O‘qituvchi",city:"Shahar",year:"Yil",to:"Kimga",frm:"Kimdan (ism, fakultet, guruh)",matn:"Ariza mazmuni",sana:"Sana",phone:"Telefon va email",edu:"Ta’lim",exp:"Ish tajribasi",skills:"Ko‘nikmalar va tillar"};
-const P=["name","guruh","teacher","city","year"];
-const D={
-mustaqil:["📚 Mustaqil ish",["univ","type","fan","mavzu","pages",...P]],
-referat:["📝 Referat",["univ","fan","mavzu","pages",...P]],
-titul:["🎓 Titul varag‘i",["univ","type","fan","mavzu",...P]],
-ariza:["✉️ Ariza",["to","frm","matn","sana"]],
-rezyume:["📄 Rezyume",["name","phone","edu","exp","skills"]]};
-const app=document.getElementById("app");
-const SAVE=["univ","name","guruh","city"];
-function el(tag,props,parent=app){const e=Object.assign(document.createElement(tag),props);parent.append(e);return e}
-function load(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
-function home(){
-  app.innerHTML="";tg.BackButton.hide();
-  el("h2",{textContent:"Kerakli hujjatni tanlang"});
-  for(const k in D)el("button",{textContent:D[k][0],onclick:()=>form(k)});
+const tg = window.Telegram && Telegram.WebApp;
+const SAVOL = {
+ univ:'Universitet nomi', type:'Ish turi', fan:'Fan nomi', mavzu:'Mavzu', pages:'Necha sahifa',
+ name:'Ism familiyangiz', guruh:'Guruh raqami', teacher:"O‘qituvchi ism familiyasi", city:'Shahar', year:'Yil',
+ to:'Kimga (masalan: Fakultet dekani A.Karimov)', frm:'Kimdan (ism familiya, fakultet, guruh)',
+ matn:'Ariza mazmuni va sababi', sana:'Sana', phone:'Telefon raqam va email',
+ edu:'Ta’lim: qayerda, qaysi yo‘nalishda', exp:'Ish tajribasi (bo‘lmasa “yo‘q”)', skills:'Ko‘nikmalar va tillar'
+};
+const SHAXS = ['name','guruh','teacher','city','year'];
+const DOCS = {
+ mustaqil:['📚','Mustaqil ish','Tayyor matn va titul, PDF',['univ','type','fan','mavzu','pages',...SHAXS]],
+ referat:['📝','Referat','Reja, kirish, xulosa bilan',['univ','fan','mavzu','pages',...SHAXS]],
+ titul:['🎓','Titul varag‘i','Bir daqiqada tayyor',['univ','type','fan','mavzu',...SHAXS]],
+ ariza:['✉️','Ariza','Dekan yoki rektor nomiga',['to','frm','matn','sana']],
+ rezyume:['📄','Rezyume','Ish va amaliyot uchun',['name','phone','edu','exp','skills']]
+};
+const TANLOV = {type:['Referat','Mustaqil ish','Kurs ishi'], pages:['2','3','4','5','6']};
+const ESLAB = ['univ','name','guruh','teacher','city','phone','edu','skills','frm'];
+const ekran = document.getElementById('ekran'), xabar = document.getElementById('xabar');
+let tur = null, javob = {}, joy = 'menyu';
+let profil = {};
+try { profil = JSON.parse(localStorage.getItem('profil')) || {}; } catch (e) {}
+
+function el(teg, sinf, matn) {
+  const x = document.createElement(teg);
+  if (sinf) x.className = sinf;
+  if (matn) x.textContent = matn;
+  return x;
 }
-function form(kind){
-  app.innerHTML="";tg.BackButton.show();
-  el("h2",{textContent:D[kind][0]});
-  const f={};
-  for(const k of D[kind][1]){
-    el("label",{textContent:L[k]});
-    let i;
-    if(k==="pages"){i=el("select",{});for(let n=2;n<=6;n++)el("option",{value:n,textContent:n},i);i.value=4}
-    else if(["matn","edu","exp","skills"].includes(k))i=el("textarea",{rows:3,maxLength:1200});
-    else i=el("input",{maxLength:200});
-    if(SAVE.includes(k))i.value=load(k);
-    if(k==="year")i.value=new Date().getFullYear();
-    f[k]=i;
+function tebran() { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }
+function tozala(yangi) {
+  joy = yangi; ekran.innerHTML = ''; xabar.textContent = ''; scrollTo(0, 0);
+  if (tg && tg.BackButton) yangi === 'menyu' ? tg.BackButton.hide() : tg.BackButton.show();
+  if (yangi !== 'menyu') {
+    const b = el('button', 'orqaga', '‹ Orqaga');
+    b.onclick = orqaga; ekran.append(b);
   }
-  const err=el("p",{id:"err"});
-  el("button",{className:"main",textContent:"PDF tayyorlash",onclick:()=>{
-    const ans={};
-    for(const k in f){ans[k]=f[k].value.trim();if(!ans[k]){err.textContent=L[k]+" to‘ldirilmagan";f[k].focus();return}}
-    for(const k of SAVE)if(ans[k])try{localStorage.setItem(k,ans[k])}catch(e){}
-    const data=JSON.stringify({kind,ans});
-    if(new TextEncoder().encode(data).length>4096){err.textContent="Matn juda uzun, qisqartiring";return}
-    tg.sendData(data);
-  }});
 }
-tg.BackButton.onClick(home);home();
-</script></body></html>
+function orqaga() { joy === 'tasdiq' ? forma() : menyu(); }
+
+
+const BUGUN = new Date();
+const BAYRAM = BUGUN.getMonth() === 11 || (BUGUN.getMonth() === 0 && BUGUN.getDate() <= 14);
+function archa(x, y, k) {
+  return `<g transform="translate(${x} ${y}) scale(${k})"><g class="arch"><path fill="#7a4b2b" d="M-5 0h10v12h-10z"/>
+  <path fill="#1f7a52" d="M0-80L22-46H12L32-20H18L40 4H-40L-18-20H-32L-12-46H-22Z"/>
+  <g class="yulduz" fill="#ffd76a"><path d="M0-94l4 10h10l-8 7 3 10-9-6-9 6 3-10-8-7h10z"/><circle cx="-10" cy="-38" r="3"/><circle cx="14" cy="-14" r="3"/></g>
+  <g fill="#ff6b6b"><circle cx="9" cy="-49" r="3"/><circle cx="-18" cy="-8" r="3"/></g></g></g>`;
+}
+function sovga(x, rang, kech) {
+  return `<g class="sovga" style="animation-delay:${kech}s"><path fill="${rang}" d="M${x} 126h30v26h-30z"/>
+  <path fill="#f6e3ad" d="M${x+12} 126h6v26h-6zM${x-2} 122h34v7h-34z"/></g>`;
+}
+function manzara() {
+  const d = el('div');
+  d.innerHTML = `<svg class="manzara" viewBox="0 0 340 170" role="img" aria-label="Archa va sovg‘alar">
+  <path fill="#142750" d="M0 0h340v170H0z"/><circle cx="292" cy="32" r="18" fill="#f6e3ad"/><circle cx="284" cy="27" r="16" fill="#142750"/>
+  <path fill="#cfdcf5" d="M0 138Q90 108 180 138T340 130V170H0Z"/>
+  ${archa(52,136,.8)}${archa(170,142,1.25)}${archa(294,134,.7)}
+  <path fill="#f4f7ff" d="M0 158Q100 138 200 156T340 150V170H0Z"/>
+  ${sovga(104,'#c8414b',0)}${sovga(212,'#3f6fd1',.6)}
+  <text x="20" y="34" fill="#f6e3ad" font-family="Georgia,serif" font-size="17">Yangi yil muborak!</text>
+  <text x="20" y="66" fill="#fff" font-family="Georgia,serif" font-size="30" font-weight="700">${BUGUN.getMonth() ? BUGUN.getFullYear()+1 : BUGUN.getFullYear()}</text></svg>`;
+  return d;
+}
+if (BAYRAM) {
+  document.body.classList.add('bayram');
+  const gul = el('div'); gul.id = 'gul';
+  for (let i = 0; i < 14; i++) {
+    const b = el('b'); b.style.setProperty('--r', ['#ff6b6b','#ffd76a','#58d68d','#6db3ff'][i % 4]);
+    b.style.animationDelay = (i % 4) * .35 + 's'; gul.append(b);
+  }
+  document.body.append(gul);
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < 28; i++) {
+    const q = el('span', 'qor', '❄');
+    q.style.cssText = `left:${Math.random()*100}vw;font-size:${8+Math.random()*12}px;opacity:${.3+Math.random()*.5};animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*15}s`;
+    document.body.append(q);
+  }
+}
+
+function menyu() {
+  tozala('menyu');
+  if (BAYRAM) ekran.append(manzara());
+  ekran.append(el('h1', '', 'Kerakli hujjatni tanlang'), el('p', '', 'To‘ldiring, PDF chatga keladi.'));
+  Object.entries(DOCS).forEach(([k, d], i) => {
+    const b = el('button', 'karta'), matn = el('span');
+    b.style.animationDelay = i * 80 + 'ms';
+    matn.append(el('b', '', d[1]), el('small', '', d[2]));
+    b.append(el('i', '', d[0]), matn);
+    b.onclick = () => {
+      tebran(); tur = k; javob = {};
+      d[3].forEach(f => { if (ESLAB.includes(f) && profil[f]) javob[f] = profil[f]; });
+      if (d[3].includes('year')) javob.year = String(new Date().getFullYear());
+      if (d[3].includes('sana')) javob.sana = new Date().toLocaleDateString('ru-RU');
+      if (d[3].includes('type')) javob.type = k === 'mustaqil' ? 'Mustaqil ish' : 'Referat';
+      if (d[3].includes('pages')) javob.pages = '4';
+      forma();
+    };
+    ekran.append(b);
+  });
+}
+
+function forma() {
+  tozala('forma');
+  ekran.append(el('h1', '', DOCS[tur][1]));
+  DOCS[tur][3].forEach(f => {
+    if (TANLOV[f]) {
+      const quti = el('label', '', SAVOL[f]), qator = el('div', 'chips');
+      TANLOV[f].forEach(v => {
+        const c = el('button', 'chip' + (javob[f] === v ? ' on' : ''), v);
+        c.type = 'button';
+        c.onclick = e => {
+          e.preventDefault(); tebran(); javob[f] = v;
+          qator.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+        };
+        qator.append(c);
+      });
+      quti.append(qator); ekran.append(quti); return;
+    }
+    const quti = el('label', '', SAVOL[f]);
+    const i = el(f === 'matn' ? 'textarea' : 'input');
+    i.value = javob[f] || ''; i.maxLength = 1200; i.dataset.f = f;
+    i.oninput = () => { javob[f] = i.value; quti.classList.remove('xato'); };
+    quti.append(i); ekran.append(quti);
+  });
+  const b = el('button', 'asosiy', 'Tekshirish');
+  b.onclick = () => {
+    const bosh = DOCS[tur][3].filter(f => !(javob[f] || '').trim());
+    if (!bosh.length) return tasdiq();
+    bosh.forEach(f => { const i = ekran.querySelector(`[data-f="${f}"]`); i && i.parentElement.classList.add('xato'); });
+    const birinchi = ekran.querySelector(`[data-f="${bosh[0]}"]`);
+    birinchi && birinchi.focus();
+    xabar.textContent = 'Bo‘sh maydonlarni to‘ldiring.';
+  };
+  ekran.append(b);
+}
+
+function tasdiq() {
+  tozala('tasdiq');
+  const dl = el('dl');
+  DOCS[tur][3].forEach(f => dl.append(el('dt', '', SAVOL[f].split(' (')[0]), el('dd', '', javob[f])));
+  const b = el('button', 'asosiy', 'PDF tayyorlash');
+  b.onclick = () => {
+    const data = JSON.stringify({kind: tur, ans: javob});
+    if (new TextEncoder().encode(data).length > 4096) { xabar.textContent = 'Matn juda uzun, qisqartiring.'; return; }
+    ESLAB.forEach(f => { if (javob[f]) profil[f] = javob[f]; });
+    try { localStorage.setItem('profil', JSON.stringify(profil)); } catch (e) {}
+    if (!tg || !tg.initData && !tg.platform || tg.platform === 'unknown') { xabar.textContent = 'Ilovani botdagi “Mini app” tugmasidan oching.'; return; }
+    b.disabled = true; b.textContent = 'Yuborilyapti...';
+    tg.sendData(data);
+  };
+  ekran.append(el('h1', '', 'Tekshirib chiqing'), dl, b);
+}
+
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor('#22396a'); tg.setBackgroundColor('#0d1830'); } catch (e) {}
+  tg.BackButton && tg.BackButton.onClick(orqaga);
+}
+menyu();
+</script>
+</body>
+</html>
