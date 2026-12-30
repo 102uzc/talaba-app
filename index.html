@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talaba yordamchisi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:var(--tg-theme-bg-color,#17212b);color:var(--tg-theme-text-color,#fff)}
+h2{margin:4px 0 16px}
+button,input,textarea,select{width:100%;box-sizing:border-box;font:inherit;border-radius:12px;border:0;padding:13px;margin-bottom:10px;background:var(--tg-theme-secondary-bg-color,#242f3d);color:inherit}
+button{cursor:pointer;text-align:left}
+.main{background:var(--tg-theme-button-color,#3390ec);color:var(--tg-theme-button-text-color,#fff);text-align:center}
+label{display:block;font-size:14px;opacity:.75;margin:4px 0}
+#err{color:#ff6b6b}
+</style></head><body><div id="app"></div>
+<script>
+const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+const L={univ:"Universitet",type:"Ish turi",fan:"Fan nomi",mavzu:"Mavzu",pages:"Sahifalar soni",name:"Ism familiya",guruh:"Guruh",teacher:"O‘qituvchi",city:"Shahar",year:"Yil",to:"Kimga",frm:"Kimdan (ism, fakultet, guruh)",matn:"Ariza mazmuni",sana:"Sana",phone:"Telefon va email",edu:"Ta’lim",exp:"Ish tajribasi",skills:"Ko‘nikmalar va tillar"};
+const P=["name","guruh","teacher","city","year"];
+const D={
+mustaqil:["📚 Mustaqil ish",["univ","type","fan","mavzu","pages",...P]],
+referat:["📝 Referat",["univ","fan","mavzu","pages",...P]],
+titul:["🎓 Titul varag‘i",["univ","type","fan","mavzu",...P]],
+ariza:["✉️ Ariza",["to","frm","matn","sana"]],
+rezyume:["📄 Rezyume",["name","phone","edu","exp","skills"]]};
+const app=document.getElementById("app");
+const SAVE=["univ","name","guruh","city"];
+function el(tag,props,parent=app){const e=Object.assign(document.createElement(tag),props);parent.append(e);return e}
+function load(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function home(){
+  app.innerHTML="";tg.BackButton.hide();
+  el("h2",{textContent:"Kerakli hujjatni tanlang"});
+  for(const k in D)el("button",{textContent:D[k][0],onclick:()=>form(k)});
+}
+function form(kind){
+  app.innerHTML="";tg.BackButton.show();
+  el("h2",{textContent:D[kind][0]});
+  const f={};
+  for(const k of D[kind][1]){
+    el("label",{textContent:L[k]});
+    let i;
+    if(k==="pages"){i=el("select",{});for(let n=2;n<=6;n++)el("option",{value:n,textContent:n},i);i.value=4}
+    else if(["matn","edu","exp","skills"].includes(k))i=el("textarea",{rows:3,maxLength:1200});
+    else i=el("input",{maxLength:200});
+    if(SAVE.includes(k))i.value=load(k);
+    if(k==="year")i.value=new Date().getFullYear();
+    f[k]=i;
+  }
+  const err=el("p",{id:"err"});
+  el("button",{className:"main",textContent:"PDF tayyorlash",onclick:()=>{
+    const ans={};
+    for(const k in f){ans[k]=f[k].value.trim();if(!ans[k]){err.textContent=L[k]+" to‘ldirilmagan";f[k].focus();return}}
+    for(const k of SAVE)if(ans[k])try{localStorage.setItem(k,ans[k])}catch(e){}
+    const data=JSON.stringify({kind,ans});
+    if(new TextEncoder().encode(data).length>4096){err.textContent="Matn juda uzun, qisqartiring";return}
+    tg.sendData(data);
+  }});
+}
+tg.BackButton.onClick(home);home();
+</script></body></html>
